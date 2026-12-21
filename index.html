@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#020806">
-<title>Alaa Hady · Hologram</title>
+<title>Alaa Abdulhady · Hologram</title>
 <style>
   :root {
     --holo: #5cffc8;
@@ -21,14 +21,24 @@
     color: #dffff3;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent;
-    user-select: none;
+    user-select: none; -webkit-user-select: none;
   }
   .stage {
     position: fixed; inset: 0; overflow: hidden;
     background: radial-gradient(120% 65% at 50% 100%, #06281d 0%, #031109 45%, #020806 75%);
   }
+  .stage.ar { background: #000; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
   #holo { will-change: opacity, transform; }
+  .ar #holo { pointer-events: auto; touch-action: none; cursor: grab; }
+  .ar.locked #holo { pointer-events: none; }
+
+  /* Rear camera behind the hologram in AR mode */
+  #cam {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: none;
+  }
+  .ar #cam { display: block; }
 
   /* Light cone rising from the projector disc */
   .beam {
@@ -39,13 +49,14 @@
     filter: blur(10px);
     mix-blend-mode: screen;
     animation: beam 5s ease-in-out infinite;
+    transition: opacity .4s;
   }
   @keyframes beam { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
 
   /* Projector disc */
   .disc {
     position: absolute; left: 50%; transform: translateX(-50%);
-    bottom: calc(var(--safe-b) + 78px);
+    bottom: calc(var(--safe-b) + 140px);
     width: min(64vw, 300px); aspect-ratio: 5 / 1;
     border-radius: 50%;
     background:
@@ -53,6 +64,7 @@
       radial-gradient(closest-side, #0c3a2b, #041a12);
     box-shadow: 0 0 22px rgba(var(--holo-rgb), .55), 0 0 70px rgba(var(--holo-rgb), .25), inset 0 0 18px rgba(var(--holo-rgb), .6);
     pointer-events: none;
+    transition: opacity .4s;
   }
   .disc::before {   /* rotating ring: a circle tilted flat onto the disc */
     content: ""; position: absolute; left: 50%; top: 50%;
@@ -70,6 +82,7 @@
     filter: blur(6px);
   }
   @keyframes spin { to { transform: translate(-50%, -50%) rotateX(78.5deg) rotateZ(360deg); } }
+  .ar .disc, .ar .beam { opacity: 0; animation: none; }
 
   /* CRT scan lines */
   .scan {
@@ -78,6 +91,7 @@
     mix-blend-mode: multiply;
     animation: roll 8s linear infinite;
   }
+  .ar .scan { opacity: .5; }
   .scan::after {    /* slow bright band rolling down */
     content: ""; position: absolute; left: 0; right: 0; height: 18vh; top: -20vh;
     background: linear-gradient(to bottom, transparent, rgba(var(--holo-rgb), .06), transparent);
@@ -86,90 +100,189 @@
   @keyframes roll { to { background-position: 0 3px; } }
   @keyframes band { to { transform: translateY(140vh); } }
 
-  /* Controls */
+  /* Buttons */
   .btn {
-    position: absolute; left: 50%; transform: translateX(-50%);
     border: 0; border-radius: 999px; cursor: pointer;
     font: 600 16px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     letter-spacing: .02em;
-    min-height: 48px; padding: 0 26px;
-    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 48px; padding: 0 24px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
     white-space: nowrap; text-decoration: none;
     touch-action: manipulation;
   }
-  .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  #hear {
-    top: calc(var(--safe-t) + 18px);
+  .btn:focus-visible, .social:focus-visible, .q:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .ghost {
     color: var(--holo);
     background: rgba(4, 30, 21, .55);
     border: 1px solid rgba(var(--holo-rgb), .6);
     box-shadow: 0 0 14px rgba(var(--holo-rgb), .35), inset 0 0 10px rgba(var(--holo-rgb), .15);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   }
-  #hear[aria-pressed="true"] { background: rgba(var(--holo-rgb), .18); }
-  #hear svg { width: 18px; height: 18px; }
+  .ghost[aria-pressed="true"] { background: rgba(var(--holo-rgb), .22); }
+
+  #hear { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--safe-t) + 18px); z-index: 3; }
+
+  /* Bottom stack in projector view: Put me anywhere, then Save Contact */
+  .stack {
+    position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b) + 16px);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    z-index: 3; transition: opacity .3s;
+  }
+  #arBtn { min-height: 42px; font-size: 15px; padding: 0 20px; }
   #save {
-    bottom: calc(var(--safe-b) + 16px);
     min-height: 54px; padding: 0 34px; font-size: 17px;
     color: #1b1400; background: var(--yellow);
-    box-shadow: 0 0 0 0 rgba(255, 210, 63, .6), 0 0 18px rgba(255, 210, 63, .45);
-    z-index: 2;
+    box-shadow: 0 0 18px rgba(255, 210, 63, .45);
   }
   #save svg { width: 20px; height: 20px; }
   #save.cue { animation: pulse .9s ease-in-out infinite; }
   @keyframes pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(255, 210, 63, .75), 0 0 24px rgba(255, 210, 63, .7); transform: translateX(-50%) scale(1); }
-    50%  { box-shadow: 0 0 0 16px rgba(255, 210, 63, 0), 0 0 48px rgba(255, 210, 63, .95); transform: translateX(-50%) scale(1.07); }
-    100% { box-shadow: 0 0 0 0 rgba(255, 210, 63, 0), 0 0 24px rgba(255, 210, 63, .7); transform: translateX(-50%) scale(1); }
+    0%   { box-shadow: 0 0 0 0 rgba(255, 210, 63, .75), 0 0 24px rgba(255, 210, 63, .7); transform: scale(1); }
+    50%  { box-shadow: 0 0 0 16px rgba(255, 210, 63, 0), 0 0 48px rgba(255, 210, 63, .95); transform: scale(1.07); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 210, 63, 0), 0 0 24px rgba(255, 210, 63, .7); transform: scale(1); }
   }
+  .ar .stack { opacity: 0; pointer-events: none; }
+
+  /* Social icons floating beside the hologram */
+  .social {
+    position: absolute; left: 0; top: 0; z-index: 2;
+    width: 50px; height: 50px; margin: -25px 0 0 -25px;   /* left/top set by script = icon centre */
+    display: grid; place-items: center;
+    border-radius: 50%; text-decoration: none; color: var(--holo);
+    animation: rise 1.1s cubic-bezier(.2, .8, .25, 1) both;
+    animation-delay: var(--delay, 0s);
+    transition: opacity .4s;
+  }
+  .social .bob {
+    width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%;
+    background: rgba(4, 30, 21, .6);
+    border: 1px solid rgba(var(--holo-rgb), .65);
+    box-shadow: 0 0 14px rgba(var(--holo-rgb), .4), inset 0 0 10px rgba(var(--holo-rgb), .2);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    animation: bob 3.4s ease-in-out infinite;
+    animation-delay: var(--bob-delay, 0s);
+  }
+  .social svg { width: 24px; height: 24px; filter: drop-shadow(0 0 4px rgba(var(--holo-rgb), .8)); }
+  .social:active .bob { background: rgba(var(--holo-rgb), .25); }
+  @keyframes rise {
+    0%   { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; }
+    25%  { opacity: 1; }
+    100% { transform: translate(0, 0) scale(1); opacity: 1; }
+  }
+  @keyframes bob { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(6px); } }
+  .ar .social { visibility: hidden; }   /* the rise animation owns opacity, so hide another way */
+
+  /* AR controls */
+  .arPanel {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+    padding: 12px 14px calc(var(--safe-b) + 14px);
+    display: none; flex-direction: column; gap: 12px;
+    background: linear-gradient(to top, rgba(0, 0, 0, .6), rgba(0, 0, 0, 0));
+  }
+  .ar .arPanel { display: flex; }
+  .questions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .questions:empty { display: none; }
+  .q {
+    min-height: 44px; padding: 8px 12px; border-radius: 14px; cursor: pointer;
+    font: 600 14px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center;
+    color: #dffff3; background: rgba(4, 30, 21, .65);
+    border: 1px solid rgba(var(--holo-rgb), .45);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .q.playing {
+    color: #021a12; background: var(--holo); border-color: var(--holo);
+    box-shadow: 0 0 18px rgba(var(--holo-rgb), .8);
+  }
+  .sizeRow {
+    display: flex; align-items: center; gap: 12px;
+    padding: 6px 16px; border-radius: 999px;
+    background: rgba(4, 30, 21, .6); border: 1px solid rgba(var(--holo-rgb), .35);
+    font-size: 14px; color: var(--holo);
+  }
+  .sizeRow input { flex: 1; accent-color: var(--holo); height: 32px; }
+  .arRow { display: flex; gap: 10px; }
+  .arRow .btn { flex: 1; }
+  #lockBtn { color: #021a12; background: var(--holo); box-shadow: 0 0 16px rgba(var(--holo-rgb), .6); }
+  .locked #lockBtn { color: var(--holo); background: rgba(4, 30, 21, .6); border: 1px solid rgba(var(--holo-rgb), .6); box-shadow: none; }
+  .locked .sizeRow { opacity: .45; }
+  .hint {
+    position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--safe-t) + 78px); z-index: 3;
+    font-size: 13px; color: #dffff3; background: rgba(0, 0, 0, .45); padding: 6px 12px; border-radius: 999px;
+    display: none; white-space: nowrap;
+  }
+  .ar:not(.locked) .hint { display: block; }
 
   .toast {
-    position: absolute; left: 50%; top: calc(var(--safe-t) + 78px); transform: translate(-50%, -6px);
+    position: absolute; left: 50%; top: calc(var(--safe-t) + 78px); transform: translate(-50%, -6px); z-index: 4;
     padding: 10px 16px; border-radius: 10px; font-size: 14px;
-    background: rgba(4, 30, 21, .85); border: 1px solid rgba(var(--holo-rgb), .4); color: #dffff3;
+    background: rgba(4, 30, 21, .9); border: 1px solid rgba(var(--holo-rgb), .4); color: #dffff3;
     opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; white-space: nowrap;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   #start {
-    position: absolute; inset: 0; display: none; place-items: center;
+    position: absolute; inset: 0; z-index: 5; display: none; place-items: center;
     background: rgba(2, 8, 6, .6); color: var(--holo); font-size: 18px; border: 0;
   }
   #start.show { display: grid; }
 
-  video { display: none; }
+  .src { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
-    .scan, .scan::after, .beam, .disc::before { animation: none; }
+    .scan, .scan::after, .beam, .disc::before, .social .bob { animation: none; }
+    .social { animation-duration: .01s; }
     #save.cue { animation: none; box-shadow: 0 0 0 4px rgba(255, 210, 63, .5), 0 0 40px rgba(255, 210, 63, .9); }
   }
 </style>
 </head>
 <body>
 <main class="stage" id="stage">
+  <video id="cam" playsinline muted autoplay aria-hidden="true"></video>
   <div class="beam" id="beam" aria-hidden="true"></div>
   <canvas id="dust" aria-hidden="true"></canvas>
-  <canvas id="holo" role="img" aria-label="Hologram of Alaa Hady"></canvas>
+  <canvas id="holo" role="img" aria-label="Hologram of Alaa Abdulhady"></canvas>
   <div class="disc" id="disc" aria-hidden="true"></div>
   <div class="scan" aria-hidden="true"></div>
 
-  <button class="btn" id="hear" type="button" aria-pressed="false">
+  <button class="btn ghost" id="hear" type="button" aria-pressed="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
     <span>Tap to hear me</span>
   </button>
 
-  <!-- A plain link, no "download" attribute: iOS Safari then opens its "Create New Contact" sheet,
-       and Android saves the card and offers to open it in Contacts. -->
-  <a class="btn" id="save" href="alaa-abdulhady.vcf" type="text/vcard">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M19 8v6M16 11h6"/></svg>
-    Save Contact
-  </a>
+  <nav id="socials" aria-label="Social profiles"></nav>
+
+  <div class="stack" id="stack">
+    <button class="btn ghost" id="arBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg>
+      Put me anywhere
+    </button>
+    <!-- A plain link, no "download" attribute: iOS Safari then opens its "Create New Contact" sheet,
+         and Android saves the card and offers to open it in Contacts. -->
+    <a class="btn" id="save" href="alaa-abdulhady.vcf" type="text/vcard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M19 8v6M16 11h6"/></svg>
+      Save Contact
+    </a>
+  </div>
+
+  <div class="hint" id="hint">Drag me where you want me</div>
+  <section class="arPanel" id="arPanel" aria-label="Placement controls">
+    <div class="questions" id="questions"></div>
+    <label class="sizeRow">
+      Size
+      <input id="size" type="range" min="0.3" max="1.6" step="0.01" value="0.75" aria-label="Hologram size">
+    </label>
+    <div class="arRow">
+      <button class="btn" id="lockBtn" type="button" aria-pressed="false">Lock me here</button>
+      <button class="btn ghost" id="exitBtn" type="button">Exit</button>
+    </div>
+  </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <button id="start" type="button">Tap to start the hologram</button>
 
-  <video id="idle" muted loop playsinline autoplay preload="auto"></video>
-  <video id="greeting" playsinline preload="metadata"></video>
+  <video class="src" id="idle" muted loop playsinline autoplay preload="auto"></video>
+  <video class="src" id="clip" playsinline preload="none"></video>
 </main>
 
 <script>
@@ -177,12 +290,30 @@
 const CONFIG = {
   // The page only needs about 100 pixels across, so it plays small copies (360x640): full-size
   // video makes every frame slow to read on a phone. idle_web.mp4 is idle_gray.mp4 shrunk; remake it
-  // from idle.mp4 once that is re-recorded on light gray. Shrink greeting.mp4 the same way.
+  // from idle.mp4 once that is re-recorded on light gray. Shrink greeting/answer videos the same way.
   idleSrc: 'idle_web.mp4',
   greetingSrc: 'greeting.mp4',
   // Seconds into greeting.mp4 when you point down at the button. Fill in once greeting.mp4 exists, e.g. 7.4
   saveContactCue: null,
   cueGlowSeconds: 3,
+
+  // Icons that rise out of the disc. Remove the // in front of a line and put in your link to add it.
+  socials: [
+    { name: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/in/alaa-hady/' },
+    { name: 'Website',  icon: 'website',  url: 'https://alaahady.com' },
+    // { name: 'Instagram', icon: 'instagram', url: 'https://www.instagram.com/YOUR_NAME/' },
+    // { name: 'X',         icon: 'x',         url: 'https://x.com/YOUR_NAME' },
+    // { name: 'YouTube',   icon: 'youtube',   url: 'https://www.youtube.com/@YOUR_NAME' },
+  ],
+
+  // Question buttons in "Put me anywhere" mode. Each plays its video, then returns to the idle loop.
+  // Remove the // once the answer video is in this folder.
+  questions: [
+    // { label: 'What do you do?',   src: 'answer1.mp4' },
+    // { label: 'How do you book?',  src: 'answer2.mp4' },
+    // { label: 'What do you charge?', src: 'answer3.mp4' },
+    // { label: 'Best project?',     src: 'answer4.mp4' },
+  ],
 
   dotColor: [92, 255, 200],        // mint green
   backdrop: [217, 217, 217],       // the light-gray background to drop (#D9D9D9)
@@ -194,9 +325,10 @@ const CONFIG = {
 
 /* ---------- Elements ---------- */
 const $ = (id) => document.getElementById(id);
-const holo = $('holo'), dust = $('dust'), beam = $('beam'), disc = $('disc');
+const stage = $('stage'), holo = $('holo'), dust = $('dust'), beam = $('beam'), disc = $('disc');
 const hearBtn = $('hear'), saveBtn = $('save'), toastEl = $('toast'), startBtn = $('start');
-const idle = $('idle'), greeting = $('greeting');
+const arBtn = $('arBtn'), lockBtn = $('lockBtn'), exitBtn = $('exitBtn'), sizeInput = $('size');
+const idle = $('idle'), clip = $('clip'), cam = $('cam');
 const hctx = holo.getContext('2d');
 const dctx = dust.getContext('2d');
 const sample = document.createElement('canvas');
@@ -204,17 +336,14 @@ const sctx = sample.getContext('2d', { willReadFrequently: true });
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 idle.src = CONFIG.idleSrc;
-greeting.src = CONFIG.greetingSrc;
 
-let active = idle;            // video currently shown
-let fade = 1;                 // 0..1 hologram visibility during switches
-let fadeTarget = 1;
-let greetingReady = false;
+let active = idle;            // video currently shown as the hologram
+let clipOwner = null;         // the button that started the clip playing
+let fade = 1, fadeTarget = 1; // hologram visibility during switches
 let W = 0, H = 0, dpr = 1;
-let frame = { x: 0, y: 0, w: 0, h: 0 };
-
-greeting.addEventListener('loadedmetadata', () => { greetingReady = true; });
-greeting.addEventListener('error', () => { greetingReady = false; });
+let base = { x: 0, y: 0, w: 0, h: 0, feetX: 0, feetY: 0 };   // projector placement
+let frame = { x: 0, y: 0, w: 0, h: 0 };                       // where the hologram is drawn now
+const ar = { on: false, locked: false, dx: 0, dy: 0, scale: 0.75, stream: null };
 
 /* ---------- Layout ---------- */
 function layout() {
@@ -227,17 +356,32 @@ function layout() {
   const d = disc.getBoundingClientRect();
   const feetY = d.top + d.height * 0.5;
   const topY = hearBtn.getBoundingClientRect().bottom + 10;
-  const aspect = (active.videoWidth && active.videoHeight) ? active.videoWidth / active.videoHeight : 9 / 16;
+  const v = active.videoWidth ? active : idle;
+  const aspect = v.videoWidth ? v.videoWidth / v.videoHeight : 9 / 16;
 
   let h = (feetY - topY) / CONFIG.feetAt;
   let w = h * aspect;
   if (w > W * 0.98) { w = W * 0.98; h = w / aspect; }
-  frame = { w, h, x: (W - w) / 2, y: feetY - CONFIG.feetAt * h };
-  sizeDots();
+  base = { w, h, x: (W - w) / 2, y: feetY - CONFIG.feetAt * h, feetX: W / 2, feetY };
 
-  beam.style.top = Math.max(0, frame.y) + 'px';
-  beam.style.height = Math.max(0, feetY - Math.max(0, frame.y)) + 'px';
+  beam.style.top = Math.max(0, base.y) + 'px';
+  beam.style.height = Math.max(0, feetY - Math.max(0, base.y)) + 'px';
   beam.style.width = Math.min(W, Math.max(d.width * 2.6, w * 1.15)) + 'px';
+
+  placeFrame();
+  placeSocials();
+}
+
+// Projector view uses the base placement; AR mode moves and scales it around the feet.
+function placeFrame() {
+  const s = ar.on ? ar.scale : 1;
+  const w = base.w * s, h = base.h * s;
+  const fx = base.feetX + (ar.on ? ar.dx : 0);
+  const fy = base.feetY + (ar.on ? ar.dy : 0);
+  const next = { w, h, x: fx - w / 2, y: fy - CONFIG.feetAt * h };
+  const resized = Math.round(next.w * dpr) !== dots.width || Math.round(next.h * dpr) !== dots.height;
+  frame = next;
+  if (resized) sizeDots();
 }
 addEventListener('resize', layout);
 idle.addEventListener('loadedmetadata', layout);
@@ -245,13 +389,14 @@ idle.addEventListener('loadedmetadata', layout);
 /* ---------- Dot hologram ----------
    Each video frame is shrunk to one pixel per dot, the backdrop is keyed out and the rest tinted
    mint (tiny "tint" canvas). That is scaled up twice: smoothly for the glow, and blocky then cut
-   through a repeating circle pattern for the dots. A few draw calls per frame keeps phones at 60 fps. */
+   through a repeating circle pattern for the dots. A few draw calls per frame keeps phones smooth. */
 const [cr, cg, cb] = CONFIG.dotColor;
 const tint = document.createElement('canvas');
 const tctx = tint.getContext('2d');
 const dots = document.createElement('canvas');
 const dotctx = dots.getContext('2d');
 let tintData = null;
+let lastSampled = { video: null, time: -1 };
 
 const TILE = 32;
 const tile = document.createElement('canvas');
@@ -268,8 +413,7 @@ function sizeDots() {
   dots.width = Math.max(1, Math.round(frame.w * dpr));
   dots.height = Math.max(1, Math.round(frame.h * dpr));
   dotPattern = dotctx.createPattern(tile, 'repeat');
-  const cell = dots.width / CONFIG.cols;
-  dotPattern.setTransform(new DOMMatrix().scale(cell / TILE));
+  dotPattern.setTransform(new DOMMatrix().scale(dots.width / CONFIG.cols / TILE));
   lastSampled = { video: null, time: -1 };   // resizing cleared the dots; redraw them
 }
 
@@ -285,7 +429,7 @@ function drawHologram() {
   const pad = frame.w / CONFIG.cols * 1.5;
   hctx.imageSmoothingEnabled = true;
   hctx.globalCompositeOperation = 'lighter';
-  hctx.globalAlpha = 0.32;
+  hctx.globalAlpha = ar.on ? 0.45 : 0.32;
   hctx.drawImage(tint, frame.x - pad, frame.y - pad, frame.w + pad * 2, frame.h + pad * 2);
   hctx.globalAlpha = 1;
   hctx.drawImage(dots, frame.x, frame.y, frame.w, frame.h);
@@ -293,9 +437,7 @@ function drawHologram() {
 }
 
 // Reads the video only when it has moved on to a new frame.
-let lastSampled = { video: null, time: -1 };
 function sampleFrame(v) {
-
   const cols = CONFIG.cols;
   const rows = Math.round(cols * v.videoHeight / v.videoWidth);
   if (sample.width !== cols || sample.height !== rows) {
@@ -329,6 +471,43 @@ function sampleFrame(v) {
   dotctx.fillRect(0, 0, dots.width, dots.height);
 }
 
+/* ---------- Social icons ---------- */
+const ICONS = {
+  linkedin: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="9" width="3.6" height="12" rx=".6"/><circle cx="4.8" cy="4.8" r="2.1"/><path d="M9.5 9h3.4v1.7c.6-1.1 2-2 3.9-2 3.3 0 4.2 2.1 4.2 5.1V21h-3.6v-6.3c0-1.6-.4-2.7-1.9-2.7-1.6 0-2.4 1.2-2.4 2.9V21H9.5z"/></svg>',
+  website: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l15 15M19.5 4.5l-15 15"/></svg>',
+  youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>'
+};
+const socialEls = CONFIG.socials.map((s, i) => {
+  const a = document.createElement('a');
+  a.className = 'social';
+  a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  a.setAttribute('aria-label', `${s.name} (opens in a new tab)`);
+  a.style.setProperty('--delay', (0.5 + i * 0.22) + 's');
+  a.style.setProperty('--bob-delay', (-i * 0.9) + 's');
+  a.innerHTML = `<span class="bob">${ICONS[s.icon] || ICONS.website}</span>`;
+  return a;
+});
+
+// Alternate left/right beside the hologram, top to bottom; each starts its rise from the disc.
+function placeSocials() {
+  const n = socialEls.length;
+  if (!n) return;
+  const rowsN = Math.ceil(n / 2);
+  const gap = Math.min(78, base.h * 0.12);
+  const midY = base.y + base.h * 0.48;
+  const firstY = midY - (rowsN - 1) * gap / 2;
+  const side = Math.max(34, Math.min(W * 0.11, (W - base.w * 0.62) / 2 - 8));
+  socialEls.forEach((a, i) => {
+    const x = i % 2 === 0 ? side : W - side;
+    const y = firstY + Math.floor(i / 2) * gap;
+    a.style.left = x + 'px'; a.style.top = y + 'px';
+    a.style.setProperty('--dx', (base.feetX - x) + 'px');
+    a.style.setProperty('--dy', (base.feetY - y) + 'px');
+  });
+}
+
 /* ---------- Dust ---------- */
 const motes = Array.from({ length: reduceMotion ? 25 : 70 }, () => newMote(true));
 function newMote(anyY) {
@@ -347,8 +526,9 @@ function drawDust(dt, t) {
     m.y -= m.vy * dt * (reduceMotion ? 0.3 : 1);
     m.x += m.vx * dt + Math.sin(t / 1600 + m.tw) * 0.00015 * dt;
     if (m.y < -0.05) Object.assign(m, newMote(false));
-    // Brighter inside the beam, faint elsewhere
-    const inBeam = Math.max(0, 1 - Math.abs(m.x - 0.5) / 0.32);
+    // Brighter inside the beam (or around the hologram in AR), faint elsewhere
+    const cx = ar.on ? (frame.x + frame.w / 2) / W : 0.5;
+    const inBeam = Math.max(0, 1 - Math.abs(m.x - cx) / 0.32);
     const alpha = m.a * (0.25 + 0.75 * inBeam) * (0.6 + 0.4 * Math.sin(t / 500 + m.tw));
     dctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`;
     dctx.beginPath();
@@ -360,7 +540,7 @@ function drawDust(dt, t) {
 /* ---------- Flicker ---------- */
 let flickerUntil = 0, nextFlicker = performance.now() + 2500;
 function flicker(t) {
-  let o = 0.94 + 0.04 * Math.sin(t / 90) ;          // constant faint shimmer
+  let o = 0.94 + 0.04 * Math.sin(t / 90);          // constant faint shimmer
   let shift = 0;
   if (!reduceMotion) {
     if (t > nextFlicker) { flickerUntil = t + 80 + Math.random() * 140; nextFlicker = t + 2500 + Math.random() * 5000; }
@@ -373,8 +553,8 @@ function flicker(t) {
 /* ---------- Save Contact cue ---------- */
 function updateCue() {
   const cue = CONFIG.saveContactCue;
-  const on = active === greeting && cue != null && !greeting.paused &&
-             greeting.currentTime >= cue && greeting.currentTime < cue + CONFIG.cueGlowSeconds;
+  const on = active === clip && clipOwner === hearBtn && cue != null && !clip.paused &&
+             clip.currentTime >= cue && clip.currentTime < cue + CONFIG.cueGlowSeconds;
   saveBtn.classList.toggle('cue', on);
 }
 
@@ -390,36 +570,129 @@ function tick(t) {
   requestAnimationFrame(tick);
 }
 
-/* ---------- Switching videos ---------- */
+/* ---------- Playing the greeting and answers ---------- */
 function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
-async function playGreeting() {
-  if (!greetingReady) { toast('Greeting coming soon'); return; }
-  greeting.currentTime = 0;
-  greeting.muted = false;
-  const playing = greeting.play();     // called inside the tap so audio is allowed
+async function playClip(src, owner, missingMsg) {
+  if (active === clip) await backToIdle();
+  const url = new URL(src, location.href).href;
+  if (clip.src !== url) { clip.src = src; clip.preload = 'auto'; }
+  clip.currentTime = 0;
+  clip.muted = false;
+  const playing = clip.play();          // called inside the tap so sound is allowed
+  clipOwner = owner;
+  owner.classList.add('playing');
+  owner.setAttribute('aria-pressed', 'true');
+  if (owner === hearBtn) owner.querySelector('span').textContent = 'Playing… tap to stop';
+  try {
+    await playing;
+  } catch {
+    resetOwner();
+    toast(missingMsg);
+    return;
+  }
   fadeTarget = 0; await wait(220);
-  active = greeting; layout();
+  active = clip; idle.pause(); layout();
   fadeTarget = 1;
-  hearBtn.setAttribute('aria-pressed', 'true');
-  hearBtn.querySelector('span').textContent = 'Playing… tap to stop';
-  try { await playing; idle.pause(); }
-  catch { toast('Could not play audio'); backToIdle(); }
+}
+
+function resetOwner() {
+  if (!clipOwner) return;
+  clipOwner.classList.remove('playing');
+  clipOwner.setAttribute('aria-pressed', 'false');
+  if (clipOwner === hearBtn) hearBtn.querySelector('span').textContent = 'Tap to hear me';
+  clipOwner = null;
 }
 
 async function backToIdle() {
-  if (active === idle) return;
+  resetOwner();
+  saveBtn.classList.remove('cue');
+  if (active !== clip) { clip.pause(); return; }
   fadeTarget = 0; await wait(260);
-  greeting.pause();
+  clip.pause();
   active = idle; layout();
   idle.play().catch(() => {});
   fadeTarget = 1;
-  saveBtn.classList.remove('cue');
-  hearBtn.setAttribute('aria-pressed', 'false');
-  hearBtn.querySelector('span').textContent = 'Tap to hear me';
 }
-greeting.addEventListener('ended', backToIdle);
-hearBtn.addEventListener('click', () => (active === greeting ? backToIdle() : playGreeting()));
+clip.addEventListener('ended', backToIdle);
+
+function toggleClip(src, owner, missingMsg) {
+  if (clipOwner === owner) backToIdle();
+  else playClip(src, owner, missingMsg);
+}
+hearBtn.addEventListener('click', () => toggleClip(CONFIG.greetingSrc, hearBtn, 'Greeting coming soon'));
+
+const qWrap = $('questions');
+for (const q of CONFIG.questions) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'q'; b.textContent = q.label;
+  b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => toggleClip(q.src, b, 'That answer is coming soon'));
+  qWrap.appendChild(b);
+}
+
+/* ---------- AR mode: "Put me anywhere" ---------- */
+async function enterAR() {
+  if (!navigator.mediaDevices?.getUserMedia) { toast('Camera needs a secure (https) page'); return; }
+  try {
+    ar.stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false
+    });
+  } catch (e) {
+    toast(e.name === 'NotAllowedError' ? 'Camera permission was declined' : 'No camera available');
+    return;
+  }
+  cam.srcObject = ar.stream;
+  cam.play().catch(() => {});
+  ar.on = true; ar.locked = false; ar.dx = 0; ar.dy = 0;
+  ar.scale = parseFloat(sizeInput.value);
+  sizeInput.disabled = false;
+  stage.classList.add('ar'); stage.classList.remove('locked');
+  lockBtn.textContent = 'Lock me here'; lockBtn.setAttribute('aria-pressed', 'false');
+  placeFrame();
+}
+
+function exitAR() {
+  if (ar.stream) ar.stream.getTracks().forEach((t) => t.stop());
+  ar.stream = null; cam.srcObject = null;
+  ar.on = false; ar.locked = false;
+  stage.classList.remove('ar', 'locked');
+  if (clipOwner && clipOwner.classList.contains('q')) backToIdle();   // answers belong to AR mode
+  placeFrame();
+}
+
+function toggleLock() {
+  ar.locked = !ar.locked;
+  stage.classList.toggle('locked', ar.locked);
+  sizeInput.disabled = ar.locked;
+  lockBtn.textContent = ar.locked ? 'Unlock' : 'Lock me here';
+  lockBtn.setAttribute('aria-pressed', String(ar.locked));
+  if (ar.locked) toast('Locked in place');
+}
+
+arBtn.addEventListener('click', enterAR);
+exitBtn.addEventListener('click', exitAR);
+lockBtn.addEventListener('click', toggleLock);
+sizeInput.addEventListener('input', () => { ar.scale = parseFloat(sizeInput.value); placeFrame(); });
+
+// Drag the hologram around the room
+let drag = null;
+holo.addEventListener('pointerdown', (e) => {
+  if (!ar.on || ar.locked) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: ar.dx, dy: ar.dy };
+  holo.setPointerCapture(e.pointerId);
+});
+holo.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const minDy = -base.feetY + frame.h * CONFIG.feetAt * 0.25;      // keep at least the head on screen
+  ar.dx = Math.max(-W / 2, Math.min(W / 2, drag.dx + e.clientX - drag.x));
+  ar.dy = Math.max(minDy, Math.min(H - base.feetY + frame.h * 0.5, drag.dy + e.clientY - drag.y));
+  placeFrame();
+});
+const endDrag = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
+holo.addEventListener('pointerup', endDrag);
+holo.addEventListener('pointercancel', endDrag);
 
 /* ---------- Toast ---------- */
 let toastTimer;
@@ -436,6 +709,7 @@ function startIdle() {
 }
 startBtn.addEventListener('click', startIdle);
 layout();
+$('socials').append(...socialEls);
 startIdle();
 requestAnimationFrame(tick);
 </script>
