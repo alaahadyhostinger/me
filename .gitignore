@@ -13,3 +13,6 @@
 !/build.py
 !/og-image.jpg
 !/.github/
+!/Dockerfile
+!/nginx.conf
+!/.dockerignore

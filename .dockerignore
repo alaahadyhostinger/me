@@ -1,0 +1,7 @@
+.venv
+*.mp4
+!idle_web.mp4
+*.png
+Alaa*
+dist
+.claude
