@@ -314,8 +314,8 @@
 /* ---------- Settings ---------- */
 const CONFIG = {
   // The page only needs about 100 pixels across, so it plays small copies (360x640): full-size
-  // video makes every frame slow to read on a phone. idle_web.mp4 is idle_gray.mp4 shrunk; remake it
-  // from idle.mp4 once that is re-recorded on light gray. Shrink greeting/answer videos the same way.
+  // video makes every frame slow to read on a phone. idle_web.mp4 is me-Alaa-Abdulhady.mp4: its sharp
+  // centre strip, put on flat gray with gray_bg.py, then shrunk. Shrink greeting/answer videos the same way.
   idleSrc: 'idle_web.mp4',
   greetingSrc: 'greeting.mp4',
   // Seconds into greeting.mp4 when you point down at the button. Fill in once greeting.mp4 exists, e.g. 7.4
@@ -344,7 +344,7 @@ const CONFIG = {
   backdrop: [217, 217, 217],       // the light-gray background to drop (#D9D9D9)
   keyThreshold: 70,                // higher = more of the backdrop removed
   cols: 96,                        // dots across; ~16,400 dot positions on a 9:16 video
-  feetAt: 0.94                     // where the feet sit in the video frame (0 top, 1 bottom)
+  feetAt: 0.985                    // where the feet sit in the video frame (0 top, 1 bottom)
   // Contact details live in alaa-abdulhady.vcf (rebuild it with make_vcard.py).
 };
 
