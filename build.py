@@ -7,6 +7,7 @@ host settings. GitHub Pages deploys it (.github/workflows/deploy.yml); the same 
 Cloudflare Pages (reads _headers) or any static web server.
 """
 import shutil
+import struct
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -33,6 +34,35 @@ HEADERS = """/*
 """
 
 
+def top_atoms(path: Path) -> list[str]:
+    """Top-level MP4 boxes in file order, e.g. ['ftyp', 'moov', 'mdat']."""
+    names = []
+    with path.open("rb") as f:
+        while True:
+            head = f.read(8)
+            if len(head) < 8:
+                break
+            size, kind = struct.unpack(">I4s", head)
+            names.append(kind.decode("latin-1"))
+            if size == 1:
+                size = struct.unpack(">Q", f.read(8))[0]
+                f.seek(size - 16, 1)
+            elif size == 0:
+                break
+            else:
+                f.seek(size - 8, 1)
+    return names
+
+
+def check_faststart(path: Path) -> None:
+    """Phones only start playing once they have the moov index, so it must come before the media data."""
+    atoms = top_atoms(path)
+    if "moov" not in atoms or "mdat" not in atoms or atoms.index("moov") > atoms.index("mdat"):
+        raise SystemExit(
+            f"{path.name} is not faststart (moov after mdat). Fix it with:\n"
+            f"  ffmpeg -i {path.name} -c copy -movflags +faststart fixed.mp4  (then replace {path.name})")
+
+
 def main() -> None:
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -45,6 +75,9 @@ def main() -> None:
     (DIST / "CNAME").write_text(DOMAIN + "\n")
     (DIST / ".nojekyll").write_text("")
     (DIST / "_headers").write_text(HEADERS)
+
+    for video in DIST.glob("*.mp4"):
+        check_faststart(video)
 
     html = (DIST / "index.html").read_text(encoding="utf-8")
     missing = [n for n in SITE_FILES if n != "index.html" and n not in html and n != "og-image.jpg"]

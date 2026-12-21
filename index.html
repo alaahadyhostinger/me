@@ -658,7 +658,8 @@ for (const q of CONFIG.questions) {
 
 /* ---------- AR mode: "Put me anywhere" ---------- */
 async function enterAR() {
-  if (!navigator.mediaDevices?.getUserMedia) { toast('Camera needs a secure (https) page'); return; }
+  // getUserMedia only exists on secure pages: https://me.alaahady.com, or localhost while testing.
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { toast('Camera needs a secure (https) page'); return; }
   try {
     ar.stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
