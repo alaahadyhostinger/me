@@ -1,0 +1,12 @@
+# Publish only the site and the scripts that build it.
+# Raw recordings, personal photos and the Python environment stay on this computer.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/idle_web.mp4
+!/alaa-abdulhady.vcf
+!/contact_photo.jpg
+!/make_vcard.py
+!/gray_bg.py
+!/.gitattributes
