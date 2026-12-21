@@ -10,3 +10,6 @@
 !/make_vcard.py
 !/gray_bg.py
 !/.gitattributes
+!/build.py
+!/og-image.jpg
+!/.github/

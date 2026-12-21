@@ -6,10 +6,12 @@ ORG:Marriott
 TITLE:Business Intelligence Analyst
 TEL;TYPE=CELL,VOICE:+15192005565
 EMAIL;TYPE=INTERNET,WORK:alaa@amsol.ca
-item1.URL:https://alaahady.com
+item1.URL:https://me.alaahady.com
 item1.X-ABLabel:Website
 item2.URL:https://www.linkedin.com/in/alaa-hady/
 item2.X-ABLabel:LinkedIn
+item3.URL:https://alaahady.com
+item3.X-ABLabel:Homepage
 X-SOCIALPROFILE;TYPE=linkedin:https://www.linkedin.com/in/alaa-hady/
 PHOTO;ENCODING=b;TYPE=JPEG:/9j//gAQTGF2YzYyLjExLjEwMAD/2wBDAAgICAkICQsLCwsL
  Cw0MDQ0NDQ0NDQ0NDQ0ODg4REREODg4NDQ4OEBARERITEhERERETExQUFBgYFxccHB0iIin/xA

@@ -13,7 +13,8 @@ CONTACT = {
     "title": "Business Intelligence Analyst",
     "phone": "+15192005565",
     "email": "alaa@amsol.ca",
-    "website": "https://alaahady.com",
+    "website": "https://me.alaahady.com",      # this hologram card
+    "homepage": "https://alaahady.com",
     "linkedin": "https://www.linkedin.com/in/alaa-hady/",
     "photo": HERE / "contact_photo.jpg",   # 400x400 JPEG cropped from "Alaa hady.png"
 }
@@ -51,6 +52,8 @@ def main() -> None:
         "item1.X-ABLabel:Website",
         f"item2.URL:{c['linkedin']}",
         "item2.X-ABLabel:LinkedIn",
+        f"item3.URL:{c['homepage']}",
+        "item3.X-ABLabel:Homepage",
         f"X-SOCIALPROFILE;TYPE=linkedin:{c['linkedin']}",
         f"PHOTO;ENCODING=b;TYPE=JPEG:{photo}",
         "END:VCARD",
