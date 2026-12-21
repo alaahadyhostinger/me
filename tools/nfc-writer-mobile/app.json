@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "AMS NFC Writer",
+    "slug": "ams-nfc-writer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0b1016",
+    "ios": {
+      "bundleIdentifier": "ca.amsol.nfcwriter",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NFCReaderUsageDescription": "Write your hologram business card link onto NFC tags and check them."
+      }
+    },
+    "android": {
+      "package": "ca.amsol.nfcwriter",
+      "permissions": ["android.permission.NFC"],
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-status-bar",
+      ["react-native-nfc-manager", {
+        "nfcPermission": "Write your hologram business card link onto NFC tags and check them."
+      }]
+    ]
+  }
+}

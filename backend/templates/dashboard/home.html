@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block head_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="dash-head">
+  <h1>Your hologram cards</h1>
+  <div>
+    <span class="badge ok">{{ ent.plan|title }} plan</span>
+    {% if user.stripe_customer_id %}<a class="button small ghost" href="{% url 'billing_portal' %}">Manage billing</a>{% endif %}
+    {% if ent.plan == "free" %}<button class="button small" data-open-payment="pro">Upgrade to Pro</button>{% endif %}
+    <a class="button small ghost" href="{% url 'dash_security' %}">Security</a>
+    <form method="post" action="/accounts/logout/" style="display:inline">{% csrf_token %}<button class="button small ghost">Sign out</button></form>
+  </div>
+</div>
+<div class="cards-list">
+  {% for c in cards %}
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><strong>{{ c.full_name }}</strong><br><a href="{{ c.get_absolute_url }}" target="_blank">me.alaahady.com/{{ c.slug }}</a>
+      {% if not c.published %}<span class="badge">Hidden</span>{% endif %}</div>
+    <div><a class="button small" href="{% url 'dash_card' c.pk %}">Edit</a> <a class="button small ghost" href="{% url 'dash_stats' c.pk %}">Stats</a></div>
+  </div>
+  {% empty %}
+  <p class="muted">No card yet. Pick your address to start.</p>
+  {% endfor %}
+</div>
+{% if can_add %}
+<form method="post" class="card stack" style="margin-top:20px">
+  {% csrf_token %}
+  <h2 style="margin:0">New card</h2>
+  <div class="grid2">
+    <label>Card address <input name="slug" value="{{ form.slug.value|default:'' }}" required maxlength="40" data-slug-input="#slug-status" autocomplete="off">
+      <span id="slug-status" class="slug-status"></span>{{ form.slug.errors }}</label>
+    <label>Full name <input name="full_name" value="{{ form.full_name.value|default:'' }}" required maxlength="120">{{ form.full_name.errors }}</label>
+  </div>
+  <div><button class="button">Create card</button></div>
+</form>
+{% else %}
+<p class="muted">Your plan allows {{ ent.max_cards }} card{{ ent.max_cards|pluralize }}. {% if ent.plan != "team" %}<a href="#" data-open-payment="team">Team</a> allows 10.{% endif %}</p>
+{% endif %}
+{% endblock %}

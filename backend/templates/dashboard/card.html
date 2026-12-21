@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block head_title %}Edit {{ card.slug }}{% endblock %}
+{% block content %}
+<div class="dash-head">
+  <h1>{{ card.full_name }}</h1>
+  <div><a class="button small ghost" href="{% url 'dashboard' %}">All cards</a>
+    <a class="button small ghost" href="{% url 'dash_stats' card.pk %}">Stats</a>
+    <a class="button small" href="{{ card.get_absolute_url }}" target="_blank">Open card</a></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start" class="edit-grid">
+<div class="stack">
+<form method="post" class="stack" id="details">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <section class="card stack">
+    <h2 style="margin:0">Card</h2>
+    <div class="grid2">
+      <label>Card address <input name="card-slug" value="{{ form.slug.value }}" data-slug-input="#slug-status" data-card="{{ card.pk }}" maxlength="40" required>
+        <span id="slug-status" class="slug-status">me.alaahady.com/{{ card.slug }}</span>{{ form.slug.errors }}</label>
+      <label class="check" style="align-self:end"><input type="checkbox" name="card-published" {% if form.published.value %}checked{% endif %}> Published (visible to everyone)</label>
+    </div>
+  </section>
+  <section class="card stack">
+    <h2 style="margin:0">Profile and contact (saved to people's phones)</h2>
+    <div class="grid2">
+      {% for f in form %}{% if f.name in "full_name title company phone email website" %}
+      <label>{{ f.label }} {{ f }}{{ f.errors }}</label>
+      {% endif %}{% endfor %}
+    </div>
+    <label>Bio {{ form.bio }}{{ form.bio.errors }}</label>
+  </section>
+  <section class="card stack">
+    <h2 style="margin:0">Hologram look</h2>
+    <div class="grid2">
+      <label>Dot colour {{ form.brand_color }}<span class="help">{{ form.brand_color.help_text }}</span>{{ form.brand_color.errors }}</label>
+      <label>Background to remove {{ form.backdrop_color }}<span class="help">{{ form.backdrop_color.help_text }}</span></label>
+      <label>Background removal strength {{ form.key_threshold }}<span class="help">{{ form.key_threshold.help_text }}</span></label>
+      <label>Feet position {{ form.feet_at }}<span class="help">{{ form.feet_at.help_text }}</span></label>
+      <label>Save Contact cue (seconds) {{ form.save_contact_cue }}<span class="help">{{ form.save_contact_cue.help_text }}</span></label>
+    </div>
+  </section>
+  <section class="card stack">
+    <h2 style="margin:0">Social links</h2>
+    {{ socials.management_form }}
+    {% for f in socials %}
+      <div class="grid2" style="grid-template-columns:140px 1fr 140px 70px auto;align-items:end">
+        {{ f.id }}
+        <label>Network {{ f.kind }}</label><label>Link {{ f.url }}{{ f.url.errors }}</label>
+        <label>Label {{ f.label }}</label><label>Order {{ f.position }}</label>
+        {% if f.instance.pk %}<label class="check">{{ f.DELETE }} Remove</label>{% endif %}
+      </div>
+    {% endfor %}
+  </section>
+  <section class="card stack">
+    <h2 style="margin:0">Q&amp;A buttons (in "Put me anywhere")</h2>
+    <p class="help">Your plan shows {{ ent.max_questions }} question{{ ent.max_questions|pluralize }}. Upload each answer video under Media.</p>
+    {{ questions.management_form }}
+    {% for f in questions %}
+      <div class="grid2" style="grid-template-columns:90px 1fr auto;align-items:end">
+        {{ f.id }}<label>Slot {{ f.position }}</label><label>Question {{ f.label }}{{ f.label.errors }}</label>
+        {% if f.instance.pk %}<label class="check">{{ f.DELETE }} Remove</label>{% endif %}
+      </div>
+    {% endfor %}
+    {{ questions.non_form_errors }}
+  </section>
+  <div><button class="button">Save changes</button></div>
+</form>
+
+<section class="card stack" id="media">
+  <h2 style="margin:0">Media</h2>
+  <p class="help">Film yourself head to toe on a plain light background, phone on a tripod. Videos are converted for phones (H.264, starts instantly). Up to 60 seconds each.</p>
+  <div class="media-grid">
+    <div class="card stack">
+      <strong>Photo (for the saved contact)</strong>
+      {% if card.photo %}<img src="{{ card.photo.url }}" alt="">{% endif %}
+      <form method="post" enctype="multipart/form-data" action="{% url 'dash_upload' card.pk 'photo' %}" class="stack">{% csrf_token %}
+        <input type="file" name="file" accept="image/*" required><button class="button small">Upload photo</button></form>
+      {% if card.photo %}<form method="post" action="{% url 'dash_remove' card.pk 'photo' %}" data-confirm="Remove the photo?">{% csrf_token %}<button class="button small ghost">Remove</button></form>{% endif %}
+    </div>
+    {% for kind, label, v in slots %}
+    <div class="card stack">
+      <strong>{{ label }}</strong> {% if v %}<span class="badge ok">{{ v.duration|floatformat:0 }}s</span>{% endif %}
+      {% if v %}<video src="{{ v.file.url }}" controls muted playsinline preload="metadata"></video>{% endif %}
+      <form method="post" enctype="multipart/form-data" action="{% url 'dash_upload' card.pk kind %}" class="stack">{% csrf_token %}
+        <input type="file" name="file" accept="video/*" required><button class="button small">{% if v %}Replace{% else %}Upload{% endif %}</button></form>
+      {% if v %}<form method="post" action="{% url 'dash_remove' card.pk kind %}" data-confirm="Remove this video?">{% csrf_token %}<button class="button small ghost">Remove</button></form>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <details>
+    <summary>Generate videos with AI</summary>
+    {% if ai_on %}
+      <p>AI generation is available on your plan.</p>
+    {% else %}
+      <p class="help">Not switched on yet. When it is, the idle loop is generated from your photo with this brief:</p>
+    {% endif %}
+    <p class="help"><em>{{ idle_prompt }}</em></p>
+  </details>
+</section>
+
+<section class="card stack">
+  <h2 style="margin:0;color:var(--danger)">Delete card</h2>
+  <form method="post" action="{% url 'dash_delete' card.pk %}" class="grid2" style="align-items:end">{% csrf_token %}
+    <label>Type <code>{{ card.slug }}</code> to confirm <input name="confirm" autocomplete="off"></label>
+    <div><button class="button danger">Delete card and its media</button></div>
+  </form>
+</section>
+</div>
+
+<aside class="stack" style="position:sticky;top:90px">
+  <div class="card qr stack">
+    <strong>QR code</strong>
+    <img src="{% url 'card_qr' card.slug 'png' %}" alt="QR code for me.alaahady.com/{{ card.slug }}">
+    <a class="button small" href="{% url 'card_qr' card.slug 'png' %}?download=1">Download PNG</a>
+    <a class="button small ghost" href="{% url 'card_qr' card.slug 'svg' %}" download="qr-code-{{ card.slug }}.svg">Download SVG</a>
+    <p class="help">Write <code>{{ card.public_url }}</code> to your NFC card with the AMS NFC Writer.</p>
+  </div>
+  <div class="card"><a href="{% url 'card_vcf' card.slug %}">Preview the saved contact (.vcf)</a></div>
+</aside>
+</div>
+<style>@media (max-width: 900px){.edit-grid{grid-template-columns:1fr!important}}</style>
+{% endblock %}

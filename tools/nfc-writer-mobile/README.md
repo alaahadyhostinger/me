@@ -1,0 +1,50 @@
+# AMS NFC Writer (Android and iPhone)
+
+Writes a hologram card link such as `https://me.alaahady.com/alaa` onto an NFC tag, reads it back to
+check it, and can lock the tag for good. Works with NTAG213 / 215 / 216 stickers and cards.
+
+- **Write tab**: sign in to pick one of your cards, or type any link. Shows the link's size against
+  each NTAG, has an optional permanent lock (asks twice), and keeps a count for writing many tags in a row.
+- **Read tab**: shows what a tag holds, its space, whether it is locked, its ID and type.
+- **QR code tab**: the card's QR code from the website, with Share and a PNG download.
+
+Sign-in uses the website's app API (`/_allauth/app/v1`, session token kept in the phone's secure
+storage). Accounts with an authenticator app are asked for the code. Accounts made with Google or
+another provider need a password set on the website (Security page) to sign in here; the link field
+works without signing in.
+
+## Run it on your phone (development)
+
+NFC needs native code, so Expo Go will not work; use a development build.
+
+```
+cd tools/nfc-writer-mobile
+npm install
+npx expo run:android        (Android phone on USB with developer mode on; needs Android Studio)
+npx expo run:ios            (Mac with Xcode; iPhone 7 or newer)
+npm test                    (link and tag-size checks)
+```
+
+## Build an installable app
+
+Using Expo's build service (free account at expo.dev):
+
+```
+npm install -g eas-cli
+eas login
+npm run build:apk           Android .apk you can install directly (profile "preview")
+npm run build:ios           iPhone build for TestFlight / App Store (needs an Apple Developer account)
+```
+
+## iPhone notes
+
+- `NFCReaderUsageDescription` is set in `app.json` ("Write your hologram business card link onto NFC
+  tags and check them.") and the NFC tag-reading capability is added by the `react-native-nfc-manager`
+  plugin. In the Apple Developer portal, turn on **NFC Tag Reading** for the App ID `ca.amsol.nfcwriter`.
+- iPhones write tags only while the app is open and the NFC sheet is showing; hold the tag near the top
+  of the phone.
+
+## Android notes
+
+- Turn NFC on (the app offers a shortcut when it is off). Hold the tag to the middle of the back.
+- Package name `ca.amsol.nfcwriter`; change it in `app.json` before publishing if needed.

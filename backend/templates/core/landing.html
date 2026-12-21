@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block head_title %}Hologram business cards{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1 data-i18n="landing.title">Your business card, as a talking hologram</h1>
+    <p class="lead" data-i18n="landing.lead">Tap an NFC card or scan a QR code. A hologram of you appears, says hello, answers questions and lets people save your contact in one tap.</p>
+    <div class="actions">
+      {% if user.is_authenticated %}
+        <a class="button" href="/dashboard/" data-i18n="nav.dashboard">Dashboard</a>
+      {% else %}
+        <button class="button" type="button" data-open-login="signup" data-i18n="landing.cta">Create your hologram card</button>
+      {% endif %}
+      <a class="button ghost" href="/alaa" data-i18n="landing.demo">See Alaa's card</a>
+    </div>
+  </div>
+  <div class="phone">{% if showcase %}<iframe src="/{{ showcase.slug }}" title="Live hologram card of {{ showcase.full_name }}" loading="lazy" allow="camera"></iframe>{% endif %}</div>
+</section>
+
+<section class="section" id="how">
+  <h2 data-i18n="landing.how">How it works</h2>
+  <div class="steps">
+    <div class="card"><h3 data-i18n="landing.s1t">1. Tap or scan</h3><p class="muted" data-i18n="landing.s1">An NFC card or QR code opens your page instantly; no app needed.</p></div>
+    <div class="card"><h3 data-i18n="landing.s2t">2. Meet the hologram</h3><p class="muted" data-i18n="landing.s2">Your video becomes a glowing dot hologram with a greeting and up to four answers.</p></div>
+    <div class="card"><h3 data-i18n="landing.s3t">3. Save and connect</h3><p class="muted" data-i18n="landing.s3">One tap saves your contact with photo; "Put me anywhere" places you in their room with AR.</p></div>
+  </div>
+</section>
+
+<section class="section" id="pricing">
+  <h2 data-i18n="landing.pricing">Pricing</h2>
+  <div class="pricing">
+    {% for p in pricing %}
+    <div class="card plan{% if p.id == 'pro' %} featured{% endif %}">
+      <h3>{{ p.name }}</h3>
+      <p class="price">{{ p.price }}<small>{{ p.period }}</small></p>
+      <ul>{% for f in p.features %}<li>{{ f }}</li>{% endfor %}</ul>
+      {% if p.id == "free" %}
+        {% if user.is_authenticated %}<a class="button ghost wide" href="/dashboard/" data-i18n="nav.dashboard">Dashboard</a>
+        {% else %}<button class="button ghost wide" type="button" data-open-login="signup" data-i18n="landing.free">Start free</button>{% endif %}
+      {% else %}
+        <button class="button wide" type="button" data-open-payment="{{ p.id }}" data-i18n="landing.choose">Choose</button>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="muted">Prices in CAD, taxes extra. See the <a href="/refunds/">refund and cancellation policy</a>.</p>
+</section>
+{% endblock %}
