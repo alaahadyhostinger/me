@@ -15,8 +15,7 @@
     },
     "android": {
       "package": "ca.amsol.nfcwriter",
-      "permissions": ["android.permission.NFC"],
-      "edgeToEdgeEnabled": true
+      "permissions": ["android.permission.NFC"]
     },
     "plugins": [
       "expo-secure-store",

@@ -36,6 +36,17 @@ npm run build:apk           Android .apk you can install directly (profile "prev
 npm run build:ios           iPhone build for TestFlight / App Store (needs an Apple Developer account)
 ```
 
+### Build the APK on Windows with Docker (no Expo account)
+
+Windows path limits break the Android C++ build, so build in Linux:
+
+```
+docker run --rm -v C:\nfcsrc:/src -v nfc-gradle-cache:/root/.gradle reactnativecommunity/react-native-android:latest bash -lc "cp -r /src /app && cd /app && npm ci && CI=1 npx expo prebuild -p android --no-install && cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a && mkdir -p /src/out && cp app/build/outputs/apk/release/app-release.apk /src/out/AMS-NFC-Writer.apk"
+```
+
+(`C:\nfcsrc` is a copy of this folder without `node_modules`.) That APK is signed with the
+development key: fine for installing on your own phones, not for the Play Store.
+
 ## iPhone notes
 
 - `NFCReaderUsageDescription` is set in `app.json` ("Write your hologram business card link onto NFC
