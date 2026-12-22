@@ -1,0 +1,11 @@
+{% if SOCIAL_PROVIDERS %}
+<div class="social-logins">
+  {% for p in SOCIAL_PROVIDERS %}
+    {% if p == "linkedin" %}
+      <a class="button ghost wide" data-social href="/accounts/oidc/linkedin/login/?process=login">LinkedIn</a>
+    {% else %}
+      <a class="button ghost wide" data-social href="/accounts/{{ p }}/login/?process=login">{{ p|capfirst }}</a>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}

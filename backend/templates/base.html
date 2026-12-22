@@ -1,0 +1,50 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block head_title %}{{ title|default:"Hologram business cards" }}{% endblock %} · me.alaahady.com</title>
+<meta name="description" content="{% block description %}Hologram business cards: tap an NFC card or scan a QR code and meet a talking hologram of the person, then save their contact in one tap.{% endblock %}">
+<link rel="canonical" href="{{ SITE_URL }}{{ request.path }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="me.alaahady.com">
+<meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+<meta property="og:title" content="{% block og_title %}Hologram business cards{% endblock %}">
+<meta property="og:description" content="{% block og_description %}Tap an NFC card, meet a talking hologram, save the contact.{% endblock %}">
+<meta property="og:image" content="{% block og_image %}{{ SITE_URL }}{% static 'brand/og-image.jpg' %}{% endblock %}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{% static 'brand/favicon.svg' %}" type="image/svg+xml">
+<script nonce="{{ csp_nonce }}">
+  // Before first paint: the visitor's theme and language (shared by header and footer, kept in localStorage).
+  (function () {
+    try {
+      var t = localStorage.getItem('ams.theme'), l = localStorage.getItem('ams.lang');
+      var themes = ['ocean', 'midnight', 'sunset', 'graphite', 'evergreen', 'orchid'];
+      if (themes.indexOf(t) >= 0) document.documentElement.dataset.theme = t;
+      if (['en', 'fr', 'es', 'de', 'it', 'ar'].indexOf(l) >= 0) {
+        document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+      }
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="{% static 'css/site.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#main" data-i18n="nav.skip">Skip to content</a>
+{% include "includes/header.html" %}
+<main id="main" class="{% block main_class %}container{% endblock %}">
+  {% if messages %}<div class="messages">{% for m in messages %}<p class="msg {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+{% include "includes/footer.html" %}
+{% include "includes/login_modal.html" %}
+{% include "includes/payment_modal.html" %}
+{{ request.user.is_authenticated|json_script:"is-signed-in" }}
+<script src="{% static 'js/i18n.js' %}" nonce="{{ csp_nonce }}"></script>
+<script src="{% static 'vendor/webauthn-json.js' %}" nonce="{{ csp_nonce }}" defer></script>
+{% if ALTCHA_ENABLED %}<script src="{% static 'vendor/altcha.min.js' %}" type="module" nonce="{{ csp_nonce }}"></script>{% endif %}
+<script src="{% static 'js/site.js' %}" nonce="{{ csp_nonce }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,23 @@
+{% extends "admin/index.html" %}
+{% block content %}
+{% if overview %}
+<style>
+  .ov { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; margin:0 0 20px; }
+  .ov div { border:1px solid var(--hairline-color); border-radius:8px; padding:10px 12px; }
+  .ov strong { display:block; font-size:1.6em; }
+</style>
+<h2>Overview (last 30 days)</h2>
+<div class="ov">
+  <div>Users<strong>{{ overview.users }}</strong>+{{ overview.new_users }} new</div>
+  <div>Cards<strong>{{ overview.cards }}</strong>{{ overview.published }} published</div>
+  {% for plan, n in overview.plans %}<div>{{ plan|title }} plan<strong>{{ n }}</strong></div>{% endfor %}
+  <div>Income<strong>${{ overview.income_30d }}</strong>{{ overview.payments_30d }} payments</div>
+  <div>Card views<strong>{{ overview.views_30d }}</strong></div>
+  <div>Contact saves<strong>{{ overview.saves_30d }}</strong></div>
+  <div>Greeting plays<strong>{{ overview.plays_30d }}</strong></div>
+  <div>Suspended<strong>{{ overview.suspended }}</strong></div>
+</div>
+{% if overview.activity %}<h2>Recent activity</h2><ul>{% for a in overview.activity %}<li>{{ a.created|date:"M j H:i" }} · {{ a.action }} · {{ a.target|default:"" }} {{ a.detail }}</li>{% endfor %}</ul>{% endif %}
+{% endif %}
+{{ block.super }}
+{% endblock %}

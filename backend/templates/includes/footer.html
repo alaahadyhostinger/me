@@ -1,0 +1,27 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <p class="brand"><span class="brand-dot" aria-hidden="true"></span>me.alaahady.com</p>
+      <p class="muted" data-i18n="footer.tagline">Hologram business cards with NFC, QR and AR.</p>
+      {% include "includes/prefs.html" %}
+    </div>
+    <nav aria-label="Legal" class="footer-links">
+      <a href="/about/" data-i18n="footer.about">About</a>
+      <a href="/privacy/" data-i18n="footer.privacy">Privacy Policy</a>
+      <a href="/cookies/" data-i18n="footer.cookies">Cookie Policy</a>
+      <a href="/terms/" data-i18n="footer.terms">Terms of Use</a>
+      <a href="/refunds/" data-i18n="footer.refunds">Refunds & Cancellation</a>
+      <a href="/membership/" data-i18n="footer.membership">Account Terms</a>
+      <a href="/accessibility/" data-i18n="footer.accessibility">Accessibility</a>
+      <a href="/disclaimer/" data-i18n="footer.disclaimer">Disclaimer</a>
+    </nav>
+    <div class="ams-footer-brand">
+      <a href="https://amsol.ca" rel="noopener" aria-label="Advanced Management Solutions">
+        <img class="ams-logo-light" src="{% static 'brand/ams-logo.png' %}" alt="AMS" width="160" height="60">
+        <img class="ams-logo-dark" src="{% static 'brand/ams-logo-dark.png' %}" alt="AMS" width="160" height="60">
+      </a>
+      <a class="copyright" href="https://amsol.ca" rel="noopener">© 2026 Advanced Management Solutions. All rights reserved.</a>
+    </div>
+  </div>
+</footer>

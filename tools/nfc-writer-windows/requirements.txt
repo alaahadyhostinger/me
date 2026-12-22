@@ -1,0 +1,2 @@
+pyscard>=2.3
+ndeflib>=0.3.3

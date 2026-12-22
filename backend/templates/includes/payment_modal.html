@@ -1,0 +1,7 @@
+<dialog class="modal wide" id="payment-modal" aria-labelledby="pay-title" data-stripe-key="{{ STRIPE_PUBLISHABLE_KEY }}">
+  <button class="modal-close" type="button" data-close aria-label="Close">×</button>
+  <h2 id="pay-title" data-i18n="pay.title">Upgrade</h2>
+  <p class="muted" data-i18n="pay.note">Secure payment by Stripe. Cancel any time from your dashboard.</p>
+  <div id="checkout"></div>
+  <p class="form-error" role="alert"></p>
+</dialog>

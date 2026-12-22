@@ -1,0 +1,17 @@
+{% load static %}
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>me.alaahady.com</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/#how" data-i18n="nav.how">How it works</a>
+      <a href="/#pricing" data-i18n="nav.pricing">Pricing</a>
+      <a href="/alaa" data-i18n="nav.demo">Live demo</a>
+    </nav>
+    {% include "includes/prefs.html" %}
+    {% if user.is_authenticated %}
+      <a class="button small" href="/dashboard/" data-i18n="nav.dashboard">Dashboard</a>
+    {% else %}
+      <button class="button small" type="button" data-open-login="login" data-i18n="nav.signin">Sign in</button>
+    {% endif %}
+  </div>
+</header>
