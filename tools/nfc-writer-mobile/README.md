@@ -47,6 +47,13 @@ docker run --rm -v C:\nfcsrc:/src -v nfc-gradle-cache:/root/.gradle reactnativec
 (`C:\nfcsrc` is a copy of this folder without `node_modules`.) That APK is signed with the
 development key: fine for installing on your own phones, not for the Play Store.
 
+### Google Play release (signed .aab)
+
+`store/build-android.sh` builds `AMS-NFC-Writer-v<versionCode>.aab` (for Play) and a matching `.apk`, signed
+with the upload key in `%USERPROFILE%\.android-keys` (kept out of git; back it up). Raise
+`expo.android.versionCode` in `app.json` for every new upload. Listing text, graphics and the Data safety
+answers are in `store/PLAY-STORE.md`; `python store/make_art.py` redraws the icon and graphics.
+
 ## iPhone notes
 
 - `NFCReaderUsageDescription` is set in `app.json` ("Write your hologram business card link onto NFC

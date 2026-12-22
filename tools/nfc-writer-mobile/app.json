@@ -11,18 +11,46 @@
       "supportsTablet": false,
       "infoPlist": {
         "NFCReaderUsageDescription": "Write your hologram business card link onto NFC tags and check them."
-      }
+      },
+      "buildNumber": "1"
     },
     "android": {
       "package": "ca.amsol.nfcwriter",
-      "permissions": ["android.permission.NFC"]
+      "permissions": [
+        "android.permission.NFC"
+      ],
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon-mono.png",
+        "backgroundColor": "#0b1016"
+      },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ]
     },
     "plugins": [
       "expo-secure-store",
       "expo-status-bar",
-      ["react-native-nfc-manager", {
-        "nfcPermission": "Write your hologram business card link onto NFC tags and check them."
-      }]
-    ]
+      [
+        "react-native-nfc-manager",
+        {
+          "nfcPermission": "Write your hologram business card link onto NFC tags and check them."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#0b1016"
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png"
   }
 }
