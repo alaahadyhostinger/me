@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load dict_extras %}
+{% block head_title %}Stats {{ card.slug }}{% endblock %}
+{% block content %}
+<div class="dash-head"><h1>Stats · {{ card.slug }}</h1><a class="button small ghost" href="{% url 'dash_card' card.pk %}">Back to card</a></div>
+<p class="muted">Last {{ days }} days. Counts only: no cookies, IP addresses or visitor IDs.</p>
+{% if not ent.analytics %}
+  <div class="card"><p>Analytics come with Pro. Your card's activity is still being counted.</p><button class="button" data-open-payment="pro">Upgrade to Pro</button></div>
+{% else %}
+  <div class="kpis">{% for k, n in totals.items %}<div class="card"><span class="muted">{{ labels|get_item:k }}</span><strong>{{ n }}</strong></div>{% endfor %}</div>
+  <h2>Card views per day</h2>
+  <div class="bars" role="img" aria-label="Card views per day">{% for s in series %}<span style="height:{% widthratio s.n peak 100 %}%" title="{{ s.day|date:'M j' }}: {{ s.n }}"></span>{% endfor %}</div>
+  {% if socials %}<h2>Social link clicks</h2><table><tbody>{% for s in socials %}<tr><td>{{ s.detail|title }}</td><td>{{ s.n }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% endif %}
+{% endblock %}

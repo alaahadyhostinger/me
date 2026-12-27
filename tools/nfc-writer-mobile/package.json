@@ -1,0 +1,26 @@
+{
+  "name": "ams-nfc-writer",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "build:apk": "eas build -p android --profile preview",
+    "build:ios": "eas build -p ios --profile production",
+    "test": "node --test src/ndef.test.mjs"
+  },
+  "dependencies": {
+    "expo": "~58.1.4",
+    "expo-dev-client": "~58.0.23",
+    "expo-secure-store": "~58.0.4",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-nfc-manager": "^4.3.1",
+    "react-native-safe-area-context": "~5.11.1"
+  }
+}

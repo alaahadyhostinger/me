@@ -1,0 +1,9 @@
+Django>=6.1,<6.2
+django-allauth[mfa,socialaccount]>=65.23,<66
+dj-database-url>=3.0
+psycopg[binary]>=3.2
+altcha>=2.6,<3
+stripe>=17,<18
+qrcode[pil]>=8.0
+whitenoise>=6.12
+gunicorn>=23

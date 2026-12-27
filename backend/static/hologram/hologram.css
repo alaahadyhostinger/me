@@ -1,0 +1,234 @@
+:root {
+  --holo: #5cffc8;
+  --holo-rgb: 92, 255, 200;
+  --yellow: #ffd23f;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: #020806;
+  overflow: hidden;
+  color: #dffff3;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+.stage {
+  position: fixed; inset: 0; overflow: hidden;
+  background: radial-gradient(120% 65% at 50% 100%, #06281d 0%, #031109 45%, #020806 75%);
+}
+.stage.ar { background: #000; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+#holo { will-change: opacity, transform; }
+.ar #holo { pointer-events: auto; touch-action: none; cursor: grab; }
+.ar.locked #holo { pointer-events: none; }
+
+/* Rear camera behind the hologram in AR mode */
+#cam {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; display: none;
+}
+.ar #cam { display: block; }
+
+/* Light cone rising from the projector disc */
+.beam {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(var(--holo-rgb), .30), rgba(var(--holo-rgb), .08) 55%, rgba(var(--holo-rgb), 0));
+  clip-path: polygon(0% 0%, 100% 0%, 66% 100%, 34% 100%);
+  filter: blur(10px);
+  mix-blend-mode: screen;
+  animation: beam 5s ease-in-out infinite;
+  transition: opacity .4s;
+}
+@keyframes beam { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+
+/* Projector disc */
+.disc {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--safe-b) + 140px);
+  width: min(64vw, 300px); aspect-ratio: 5 / 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgba(var(--holo-rgb), .95), rgba(var(--holo-rgb), .35) 45%, rgba(var(--holo-rgb), .08) 75%, transparent),
+    radial-gradient(closest-side, #0c3a2b, #041a12);
+  box-shadow: 0 0 22px rgba(var(--holo-rgb), .55), 0 0 70px rgba(var(--holo-rgb), .25), inset 0 0 18px rgba(var(--holo-rgb), .6);
+  pointer-events: none;
+  transition: opacity .4s;
+}
+.disc::before {   /* rotating ring: a circle tilted flat onto the disc */
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 106%; aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--holo-rgb), .6);
+  border-left-color: transparent; border-right-color: rgba(var(--holo-rgb), .15);
+  transform: translate(-50%, -50%) rotateX(78.5deg) rotateZ(0deg);
+  animation: spin 6s linear infinite;
+}
+.disc::after {    /* soft floor reflection */
+  content: ""; position: absolute; left: 10%; right: 10%; top: 85%; height: 120%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--holo-rgb), .18), transparent);
+  filter: blur(6px);
+}
+@keyframes spin { to { transform: translate(-50%, -50%) rotateX(78.5deg) rotateZ(360deg); } }
+.ar .disc, .ar .beam { opacity: 0; animation: none; }
+
+/* CRT scan lines */
+.scan {
+  position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, .28) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+  animation: roll 8s linear infinite;
+}
+.ar .scan { opacity: .5; }
+.scan::after {    /* slow bright band rolling down */
+  content: ""; position: absolute; left: 0; right: 0; height: 18vh; top: -20vh;
+  background: linear-gradient(to bottom, transparent, rgba(var(--holo-rgb), .06), transparent);
+  animation: band 7s linear infinite;
+}
+@keyframes roll { to { background-position: 0 3px; } }
+@keyframes band { to { transform: translateY(140vh); } }
+
+/* Buttons */
+.btn {
+  border: 0; border-radius: 999px; cursor: pointer;
+  font: 600 16px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: .02em;
+  min-height: 48px; padding: 0 24px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  white-space: nowrap; text-decoration: none;
+  touch-action: manipulation;
+}
+.btn:focus-visible, .social:focus-visible, .q:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.ghost {
+  color: var(--holo);
+  background: rgba(4, 30, 21, .55);
+  border: 1px solid rgba(var(--holo-rgb), .6);
+  box-shadow: 0 0 14px rgba(var(--holo-rgb), .35), inset 0 0 10px rgba(var(--holo-rgb), .15);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.ghost[aria-pressed="true"] { background: rgba(var(--holo-rgb), .22); }
+
+#hear { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--safe-t) + 18px); z-index: 3; }
+
+/* Bottom stack in projector view: Put me anywhere, then Save Contact */
+.stack {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--safe-b) + 16px);
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  z-index: 3; transition: opacity .3s;
+}
+#arBtn { min-height: 42px; font-size: 15px; padding: 0 20px; }
+#save {
+  min-height: 54px; padding: 0 34px; font-size: 17px;
+  color: #1b1400; background: var(--yellow);
+  box-shadow: 0 0 18px rgba(255, 210, 63, .45);
+}
+#save svg { width: 20px; height: 20px; }
+#save.cue { animation: pulse .9s ease-in-out infinite; }
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 210, 63, .75), 0 0 24px rgba(255, 210, 63, .7); transform: scale(1); }
+  50%  { box-shadow: 0 0 0 16px rgba(255, 210, 63, 0), 0 0 48px rgba(255, 210, 63, .95); transform: scale(1.07); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 210, 63, 0), 0 0 24px rgba(255, 210, 63, .7); transform: scale(1); }
+}
+.ar .stack { opacity: 0; pointer-events: none; }
+
+/* Social icons floating beside the hologram */
+.social {
+  position: absolute; left: 0; top: 0; z-index: 2;
+  width: 50px; height: 50px; margin: -25px 0 0 -25px;   /* left/top set by script = icon centre */
+  display: grid; place-items: center;
+  border-radius: 50%; text-decoration: none; color: var(--holo);
+  animation: rise 1.1s cubic-bezier(.2, .8, .25, 1) both;
+  animation-delay: var(--delay, 0s);
+  transition: opacity .4s;
+}
+.social .bob {
+  width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%;
+  background: rgba(4, 30, 21, .6);
+  border: 1px solid rgba(var(--holo-rgb), .65);
+  box-shadow: 0 0 14px rgba(var(--holo-rgb), .4), inset 0 0 10px rgba(var(--holo-rgb), .2);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  animation: bob 3.4s ease-in-out infinite;
+  animation-delay: var(--bob-delay, 0s);
+}
+.social svg { width: 24px; height: 24px; filter: drop-shadow(0 0 4px rgba(var(--holo-rgb), .8)); }
+.social:active .bob { background: rgba(var(--holo-rgb), .25); }
+@keyframes rise {
+  0%   { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; }
+  25%  { opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes bob { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(6px); } }
+.ar .social { visibility: hidden; }   /* the rise animation owns opacity, so hide another way */
+
+/* AR controls */
+.arPanel {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  padding: 12px 14px calc(var(--safe-b) + 14px);
+  display: none; flex-direction: column; gap: 12px;
+  background: linear-gradient(to top, rgba(0, 0, 0, .6), rgba(0, 0, 0, 0));
+}
+.ar .arPanel { display: flex; }
+.questions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.questions:empty { display: none; }
+.q {
+  min-height: 44px; padding: 8px 12px; border-radius: 14px; cursor: pointer;
+  font: 600 14px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center;
+  color: #dffff3; background: rgba(4, 30, 21, .65);
+  border: 1px solid rgba(var(--holo-rgb), .45);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.q.playing {
+  color: #021a12; background: var(--holo); border-color: var(--holo);
+  box-shadow: 0 0 18px rgba(var(--holo-rgb), .8);
+}
+.sizeRow {
+  display: flex; align-items: center; gap: 12px;
+  padding: 6px 16px; border-radius: 999px;
+  background: rgba(4, 30, 21, .6); border: 1px solid rgba(var(--holo-rgb), .35);
+  font-size: 14px; color: var(--holo);
+}
+.sizeRow input { flex: 1; accent-color: var(--holo); height: 32px; }
+.arRow { display: flex; gap: 10px; }
+.arRow .btn { flex: 1; }
+#lockBtn { color: #021a12; background: var(--holo); box-shadow: 0 0 16px rgba(var(--holo-rgb), .6); }
+.locked #lockBtn { color: var(--holo); background: rgba(4, 30, 21, .6); border: 1px solid rgba(var(--holo-rgb), .6); box-shadow: none; }
+.locked .sizeRow { opacity: .45; }
+.hint {
+  position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--safe-t) + 78px); z-index: 3;
+  font-size: 13px; color: #dffff3; background: rgba(0, 0, 0, .45); padding: 6px 12px; border-radius: 999px;
+  display: none; white-space: nowrap;
+}
+.ar:not(.locked) .hint { display: block; }
+
+.toast {
+  position: absolute; left: 50%; top: calc(var(--safe-t) + 78px); transform: translate(-50%, -6px); z-index: 4;
+  padding: 10px 16px; border-radius: 10px; font-size: 14px;
+  background: rgba(4, 30, 21, .9); border: 1px solid rgba(var(--holo-rgb), .4); color: #dffff3;
+  opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+#start {
+  position: absolute; inset: 0; z-index: 5; display: none; place-items: center;
+  background: rgba(2, 8, 6, .6); color: var(--holo); font-size: 18px; border: 0;
+}
+#start.show { display: grid; }
+
+.src { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scan, .scan::after, .beam, .disc::before, .social .bob { animation: none; }
+  .social { animation-duration: .01s; }
+  #save.cue { animation: none; box-shadow: 0 0 0 4px rgba(255, 210, 63, .5), 0 0 40px rgba(255, 210, 63, .9); }
+}
+
+/* Platform additions */
+.made-with { font-size: 12px; color: rgba(var(--holo-rgb), .75); text-decoration: none; margin-top: -4px; }
+.made-with:hover { text-decoration: underline; }
+.empty-note { position: absolute; left: 0; right: 0; top: 45%; text-align: center; color: var(--holo); font-size: 15px; padding: 0 24px; }
+.ar .made-with { display: none; }

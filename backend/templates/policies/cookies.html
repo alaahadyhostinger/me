@@ -1,0 +1,15 @@
+{% extends "policies/_base.html" %}
+{% block policy %}
+<p>We use only essential cookies and local storage. There are no advertising or tracking cookies, so there is no consent banner.</p>
+<table>
+  <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Lasts</th></tr></thead>
+  <tbody>
+    <tr><td>sessionid</td><td>Cookie (essential)</td><td>Keeps you signed in</td><td>2 weeks</td></tr>
+    <tr><td>csrftoken</td><td>Cookie (essential)</td><td>Protects forms against cross-site attacks</td><td>1 year</td></tr>
+    <tr><td>ams.theme</td><td>Local storage (functional)</td><td>Remembers your colour theme</td><td>Until cleared</td></tr>
+    <tr><td>ams.lang</td><td>Local storage (functional)</td><td>Remembers your language</td><td>Until cleared</td></tr>
+    <tr><td>Stripe cookies</td><td>Cookie (essential, only in the payment window)</td><td>Fraud prevention for payments</td><td>Set by Stripe</td></tr>
+  </tbody>
+</table>
+<p>Card pages set no cookies for visitors.</p>
+{% endblock %}

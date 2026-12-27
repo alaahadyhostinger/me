@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block head_title %}Security{% endblock %}
+{% block content %}
+<div class="dash-head"><h1>Security</h1><a class="button small ghost" href="{% url 'dashboard' %}">Dashboard</a></div>
+<div class="stack">
+  <div class="card"><h2>Passkeys</h2><p class="muted">Sign in with your fingerprint, face or device PIN. Nothing biometric leaves your device.</p><a class="button" href="/accounts/2fa/webauthn/">Manage passkeys</a></div>
+  <div class="card"><h2>Authenticator app (two-step codes)</h2><a class="button" href="/accounts/2fa/">Set up or manage</a></div>
+  <div class="card"><h2>Password and email</h2><a class="button ghost" href="/accounts/password/change/">Change password</a> <a class="button ghost" href="/accounts/email/">Email addresses</a> <a class="button ghost" href="/accounts/3rdparty/">Connected accounts</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+<dialog class="modal" id="login-modal" aria-labelledby="login-title">
+  {% csrf_token %}{# sets the csrftoken cookie the login API needs #}
+  <button class="modal-close" type="button" data-close aria-label="Close">×</button>
+
+  <section data-view="login">
+    <h2 id="login-title" data-i18n="auth.signinTitle">Sign in</h2>
+    {% include "includes/social_buttons.html" %}
+    <button class="button ghost wide" type="button" data-passkey data-i18n="auth.passkey">Sign in with a passkey</button>
+    <p class="or"><span data-i18n="auth.or">or with email</span></p>
+    <form data-auth="login" novalidate>
+      <label><span data-i18n="auth.email">Email</span><input name="email" type="email" autocomplete="username webauthn" required></label>
+      <label><span data-i18n="auth.password">Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+      {% if ALTCHA_ENABLED %}<altcha-widget challenge="/api/altcha/challenge" auto="onload" configuration='{"hideFooter":true}'></altcha-widget>{% endif %}
+      <p class="form-error" role="alert"></p>
+      <button class="button wide" type="submit" data-i18n="auth.signin">Sign in</button>
+    </form>
+    <p class="modal-links">
+      <a href="#" data-goto="forgot" data-i18n="auth.forgot">Forgot password?</a>
+      <a href="#" data-goto="signup" data-i18n="auth.noAccount">Create an account</a>
+    </p>
+  </section>
+
+  <section data-view="signup" hidden>
+    <h2 data-i18n="auth.signupTitle">Create your hologram card</h2>
+    {% include "includes/social_buttons.html" %}
+    <p class="or"><span data-i18n="auth.or">or with email</span></p>
+    <form data-auth="signup" novalidate>
+      <label><span data-i18n="auth.email">Email</span><input name="email" type="email" autocomplete="email" required></label>
+      <label><span data-i18n="auth.newPassword">Password (10+ characters)</span><input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+      <label class="check"><input name="terms" type="checkbox" required> <span><span data-i18n="auth.agree">I agree to the</span> <a href="/terms/" target="_blank" data-i18n="footer.terms">Terms of Use</a> &amp; <a href="/privacy/" target="_blank" data-i18n="footer.privacy">Privacy Policy</a></span></label>
+      {% if ALTCHA_ENABLED %}<altcha-widget challenge="/api/altcha/challenge" auto="onload" configuration='{"hideFooter":true}'></altcha-widget>{% endif %}
+      <p class="form-error" role="alert"></p>
+      <button class="button wide" type="submit" data-i18n="auth.create">Create account</button>
+    </form>
+    <p class="modal-links"><a href="#" data-goto="login" data-i18n="auth.haveAccount">I already have an account</a></p>
+  </section>
+
+  <section data-view="forgot" hidden>
+    <h2 data-i18n="auth.forgotTitle">Reset your password</h2>
+    <form data-auth="forgot" novalidate>
+      <label><span data-i18n="auth.email">Email</span><input name="email" type="email" autocomplete="email" required></label>
+      {% if ALTCHA_ENABLED %}<altcha-widget challenge="/api/altcha/challenge" auto="onload" configuration='{"hideFooter":true}'></altcha-widget>{% endif %}
+      <p class="form-error" role="alert"></p>
+      <button class="button wide" type="submit" data-i18n="auth.sendLink">Email me a reset link</button>
+    </form>
+    <p class="modal-links"><a href="#" data-goto="login" data-i18n="auth.back">Back to sign in</a></p>
+  </section>
+
+  <section data-view="reset" hidden>
+    <h2 data-i18n="auth.resetTitle">Choose a new password</h2>
+    <form data-auth="reset" novalidate>
+      <input type="hidden" name="key">
+      <label><span data-i18n="auth.newPassword">Password (10+ characters)</span><input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+      {% if ALTCHA_ENABLED %}<altcha-widget challenge="/api/altcha/challenge" auto="onload" configuration='{"hideFooter":true}'></altcha-widget>{% endif %}
+      <p class="form-error" role="alert"></p>
+      <button class="button wide" type="submit" data-i18n="auth.save">Save password</button>
+    </form>
+  </section>
+
+  <section data-view="mfa" hidden>
+    <h2 data-i18n="auth.mfaTitle">Two-step check</h2>
+    <p class="muted" data-i18n="auth.mfaHelp">Enter the 6-digit code from your authenticator app, or a recovery code.</p>
+    <form data-auth="mfa" novalidate>
+      <label><span data-i18n="auth.code">Code</span><input name="code" inputmode="numeric" autocomplete="one-time-code" required></label>
+      <p class="form-error" role="alert"></p>
+      <button class="button wide" type="submit" data-i18n="auth.verify">Verify</button>
+    </form>
+  </section>
+
+  <section data-view="sent" hidden>
+    <h2 data-i18n="auth.checkEmail">Check your email</h2>
+    <p class="muted" data-msg></p>
+    <button class="button wide" type="button" data-goto="login" data-i18n="auth.back">Back to sign in</button>
+  </section>
+</dialog>
