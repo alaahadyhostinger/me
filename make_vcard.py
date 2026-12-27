@@ -15,7 +15,7 @@ CONTACT = {
     "email": "alaa@amsol.ca",
     "website": "https://me.alaahady.com",      # this hologram card
     "homepage": "https://alaahady.com",
-    "linkedin": "https://www.linkedin.com/in/alaa-hady/",
+    "linkedin": "https://www.linkedin.com/in/alaa-hady",
     "photo": HERE / "contact_photo.jpg",   # 400x400 JPEG cropped from "Alaa hady.png"
 }
 OUT = HERE / "alaa-abdulhady.vcf"
