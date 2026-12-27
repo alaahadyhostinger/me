@@ -9,8 +9,8 @@ HERE = Path(__file__).parent
 CONTACT = {
     "first": "Alaa",
     "last": "Abdulhady",
-    "org": "Marriott",
-    "title": "Business Intelligence Analyst",
+    "org": "Advanced Management Solutions (AMS)",
+    "title": "Author | Founder & Business/Strategy Consultant | Operation Analyst (Emerging Analytical Solutions)",
     "phone": "+15192005565",
     "email": "alaa@amsol.ca",
     "website": "https://me.alaahady.com",      # this hologram card
