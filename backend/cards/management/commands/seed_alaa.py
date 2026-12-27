@@ -18,7 +18,7 @@ PROFILE = {
     "company": "Advanced Management Solutions (AMS)",
     "phone": "+15192005565",
     "email": "alaa@amsol.ca",
-    "website": "https://amsol.ca",
+    "website": "https://alaahady.com",
     "bio": "Author, founder of Advanced Management Solutions, business and strategy consultant. Academy: https://academy.amsol.ca",
     "brand_color": "#5cffc8",
     "backdrop_color": "#d9d9d9",
@@ -26,11 +26,11 @@ PROFILE = {
     "feet_at": 0.985,
 }
 SOCIALS = [
-    ("linkedin", "https://www.linkedin.com/in/alaa-hady/", "LinkedIn"),
-    ("website", "https://amsol.ca", "AMS"),
+    ("linkedin", "https://www.linkedin.com/in/alaa-hady", "LinkedIn"),
+    ("website", "https://alaahady.com", "Website"),
     ("website", "https://academy.amsol.ca", "Academy"),
     ("instagram", "https://www.instagram.com/alaa.hady/", "Instagram"),
-    ("youtube", "https://www.youtube.com/@alaahady", "YouTube"),
+    ("youtube", "https://youtube.com/@amsollutions", "YouTube"),
 ]
 
 
